@@ -18,19 +18,27 @@ import { type ActionEvent, type EchoEvent, type FriendEvent, type IncomingEvent,
 import { type TalkChatData } from '../chat';
 import { type TalkChannel } from '../channel';
 
+type Awaitable<T> = T | Promise<T>;
+
+/**
+ * on_error를 제외한 리스너는 클라이언트가 끝날 때까지 await 한다.
+ * 리스너에서 던진 에러(또는 reject)는 on_error로 전달된다.
+ */
 export type ClientEvent = {
-    on_event: (event: IncomingEvent) => void;
-    on_error: (error: Error) => void;
+    on_event: (event: IncomingEvent) => Awaitable<void>;
+    on_error: (error: Error) => Awaitable<void>;
 
-    on_open: (event: OpenEvent, channel: TalkChannel) => void;
+    on_open: (event: OpenEvent, channel: TalkChannel) => Awaitable<void>;
 
-    on_leave: (event: LeaveEvent) => void;
+    on_leave: (event: LeaveEvent) => Awaitable<void>;
 
-    on_friend: (event: FriendEvent, channel: TalkChannel) => void;
+    on_friend: (event: FriendEvent, channel: TalkChannel) => Awaitable<void>;
 
-    on_send: (chat: TalkChatData, channel: TalkChannel) => void;
+    on_send: (chat: TalkChatData, channel: TalkChannel) => Awaitable<void>;
 
-    on_echo: (event: EchoEvent, channel: TalkChannel) => void;
+    on_echo: (event: EchoEvent, channel: TalkChannel) => Awaitable<void>;
 
-    on_action: (event: ActionEvent, channel: TalkChannel) => void;
+    on_action: (event: ActionEvent, channel: TalkChannel) => Awaitable<void>;
 }
+
+export type DispatchableClientEvent = Exclude<keyof ClientEvent, 'on_error'>;

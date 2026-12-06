@@ -59,30 +59,30 @@ export class NaverTalkEventHandler implements EventHandler {
     }
 
     private channelOf(event: { user: string }): TalkChannel {
-        return this.session.getOrCreateChannel(event.user);
+        return this.session.getChannel(event.user);
     }
 
     private async handleOpen(event: OpenEvent): Promise<void> {
-        this.client.emit('on_open', event, this.channelOf(event));
+        await this.client.dispatch('on_open', event, this.channelOf(event));
     }
 
     private async handleLeave(event: LeaveEvent): Promise<void> {
-        this.client.emit('on_leave', event);
+        await this.client.dispatch('on_leave', event);
     }
 
     private async handleFriend(event: FriendEvent): Promise<void> {
-        this.client.emit('on_friend', event, this.channelOf(event));
+        await this.client.dispatch('on_friend', event, this.channelOf(event));
     }
 
     private async handleSend(event: SendEvent): Promise<void> {
-        this.client.emit('on_send', createTalkChatData(event), this.channelOf(event));
+        await this.client.dispatch('on_send', createTalkChatData(event), this.channelOf(event));
     }
 
     private async handleEcho(event: EchoEvent): Promise<void> {
-        this.client.emit('on_echo', event, this.channelOf(event));
+        await this.client.dispatch('on_echo', event, this.channelOf(event));
     }
 
     private async handleAction(event: ActionEvent): Promise<void> {
-        this.client.emit('on_action', event, this.channelOf(event));
+        await this.client.dispatch('on_action', event, this.channelOf(event));
     }
 }

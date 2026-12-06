@@ -17,7 +17,7 @@
 import { WebhookOption } from './index';
 import { TypedEmitter } from 'tiny-typed-emitter';
 import { type WebhookEvent } from './event';
-import { type WebhookEventPayload } from '../event';
+import { isWebhookEventPayload } from '../event';
 import fastify, { type FastifyInstance } from 'fastify';
 
 export class WebhookClient extends TypedEmitter<WebhookEvent> {
@@ -33,8 +33,11 @@ export class WebhookClient extends TypedEmitter<WebhookEvent> {
         this._server = fastify(this.option.options ?? {});
 
         this._server.post(this.option.path, async (request, reply) => {
-            const data = request.body as WebhookEventPayload;
-            this.emit('on_event', data);
+            if (!isWebhookEventPayload(request.body)) {
+                return reply.code(400).send();
+            }
+            // 톡톡 웹훅은 5초 안에 응답해야 하므로 처리는 기다리지 않고 바로 200을 돌려준다
+            this.emit('on_event', request.body);
             return reply.code(200).send();
         });
 

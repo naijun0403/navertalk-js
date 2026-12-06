@@ -48,6 +48,17 @@ export type WebhookEventPayload = IncomingEvent | UnknownWebhookEvent;
 
 const incomingEventTypes = new Set<IncomingEventType>(['open', 'leave', 'friend', 'send', 'echo', 'action']);
 
+/**
+ * 웹훅 바디가 최소한 `{ event: string }` 형태의 객체인지 확인한다.
+ * (null 같은 바디가 그대로 흘러가면 이벤트 처리 중 TypeError로 프로세스가 죽는다)
+ */
+export function isWebhookEventPayload(value: unknown): value is WebhookEventPayload {
+    return typeof value === 'object'
+        && value !== null
+        && !Array.isArray(value)
+        && typeof (value as { event?: unknown }).event === 'string';
+}
+
 export function isIncomingEvent(payload: WebhookEventPayload): payload is IncomingEvent {
     return incomingEventTypes.has(payload.event as IncomingEventType) && typeof payload.user === 'string';
 }
