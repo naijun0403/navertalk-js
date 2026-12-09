@@ -58,9 +58,7 @@ export class TalkClient extends TypedEmitter<ClientEvent> {
         }
     }
 
-    /** @internal */
     async dispatch<E extends DispatchableClientEvent>(event: E, ...args: Parameters<ClientEvent[E]>): Promise<void> {
-        // once() 리스너가 제거되도록 래퍼째 호출한다
         for (const listener of this.rawListeners(event)) {
             try {
                 await (listener as (...listenerArgs: Parameters<ClientEvent[E]>) => unknown).apply(this, args);
@@ -110,7 +108,7 @@ export class TalkClient extends TypedEmitter<ClientEvent> {
     ): Promise<TalkClient> {
         return new TalkClient(webhook, authorization, {
             talkHost: options.talkHost ?? 'https://gw.talk.naver.com',
-            requestTimeout: options.requestTimeout ?? 10_000,
+            requestTimeoutMs: options.requestTimeoutMs ?? 10_000,
             sequentialPerUser: options.sequentialPerUser ?? true,
             maxConcurrency: options.maxConcurrency ?? 100,
         });
@@ -119,8 +117,7 @@ export class TalkClient extends TypedEmitter<ClientEvent> {
 
 export interface ClientOptions {
     talkHost: string;
-    /** ms */
-    requestTimeout: number;
+    requestTimeoutMs: number;
     sequentialPerUser: boolean;
     maxConcurrency: number;
 }

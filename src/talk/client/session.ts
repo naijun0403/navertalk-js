@@ -29,7 +29,6 @@ export class TalkClientSession {
         return new TalkChannel(userId, this);
     }
 
-    // 톡톡 API는 결과를 HTTP 상태가 아니라 바디의 success로 알려준다
     async requestEvent<T extends OutgoingEvent>(event: T): Promise<EventResult> {
         const { status, body } = await this.post('/chatbot/v1/event', event);
 
@@ -41,7 +40,7 @@ export class TalkClientSession {
     }
 
     private async post(path: string, payload: unknown): Promise<{ status: number; body: string }> {
-        const timeout = this._options.requestTimeout;
+        const timeout = this._options.requestTimeoutMs;
 
         try {
             const response = await fetch(`${this._options.talkHost}${path}`, {

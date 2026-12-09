@@ -67,7 +67,6 @@ export class EventScheduler {
             this.active++;
             return;
         }
-        // release()가 슬롯을 그대로 넘겨준다
         await new Promise<void>(resolve => this.waiters.push(resolve));
     }
 
