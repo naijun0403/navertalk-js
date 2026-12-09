@@ -14,14 +14,6 @@
  * limitations under the License.
  */
 
-/**
- * 톡톡 API 호출 자체가 실패했을 때 던지는 에러
- *
- * - 네트워크 오류 / 타임아웃: `status`가 없고 `cause`에 원인이 담긴다.
- * - 응답이 EventResult 형식이 아님(예: 게이트웨이의 HTML 에러 페이지): `status`, `body`가 담긴다.
- *
- * API가 `{ success: false, ... }`를 정상적으로 돌려준 경우는 에러가 아니라 EventResult로 반환된다.
- */
 export class TalkRequestError extends Error {
     readonly name = 'TalkRequestError';
 

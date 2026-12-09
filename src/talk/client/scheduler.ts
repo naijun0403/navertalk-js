@@ -15,20 +15,10 @@
  */
 
 export interface EventSchedulerOptions {
-    /** 동시에 실행할 수 있는 작업의 최대 개수 (Infinity 허용) */
     maxConcurrency: number;
-    /** 같은 키의 작업을 도착 순서대로 하나씩 실행할지 여부 */
     sequentialPerKey: boolean;
 }
 
-/**
- * 웹훅 이벤트 처리 스케줄러
- *
- * - 같은 키(유저)의 작업은 도착 순서대로 하나씩 실행한다.
- *   빠르게 연달아 온 메시지의 핸들러가 await 지점마다 섞여 실행되면서 대화 상태가 꼬이는 것을 막는다.
- * - 전체 동시 실행 개수를 maxConcurrency로 제한한다.
- * - 작업에서 난 에러는 onError로 넘기므로 schedule()이 반환하는 Promise는 reject되지 않는다.
- */
 export class EventScheduler {
     private readonly tails = new Map<string, Promise<void>>();
     private readonly waiters: Array<() => void> = [];
@@ -53,7 +43,6 @@ export class EventScheduler {
         this.tails.set(key, current);
 
         void current.then(() => {
-            // 뒤에 이어진 작업이 없으면 키를 지워서 유저 수만큼 Map이 커지지 않게 한다
             if (this.tails.get(key) === current) {
                 this.tails.delete(key);
             }
@@ -78,7 +67,7 @@ export class EventScheduler {
             this.active++;
             return;
         }
-        // 슬롯은 release()에서 그대로 넘겨받으므로 active를 따로 올리지 않는다
+        // release()가 슬롯을 그대로 넘겨준다
         await new Promise<void>(resolve => this.waiters.push(resolve));
     }
 

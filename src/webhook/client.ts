@@ -36,7 +36,6 @@ export class WebhookClient extends TypedEmitter<WebhookEvent> {
             if (!isWebhookEventPayload(request.body)) {
                 return reply.code(400).send();
             }
-            // 톡톡 웹훅은 5초 안에 응답해야 하므로 처리는 기다리지 않고 바로 200을 돌려준다
             this.emit('on_event', request.body);
             return reply.code(200).send();
         });
